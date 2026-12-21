@@ -1,0 +1,6 @@
+outs:
+- md5: 9a2c1e0c9b9c8752a3a74f97af2f86c2.dir
+  size: 503628
+  nfiles: 5
+  hash: md5
+  path: meta_data
