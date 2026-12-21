@@ -3,4 +3,4 @@ outs:
   size: 503628
   nfiles: 5
   hash: md5
-  path: meta_data
+  path: metadata
