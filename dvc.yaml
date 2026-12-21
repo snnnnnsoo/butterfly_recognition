@@ -1,0 +1,12 @@
+stages:
+  prepare_metadata:
+    cmd: python src/prepare_metadata.py
+    deps:
+      - data/metadata
+      - src/prepare_metadata.py
+    params:
+      - prepare_metadata.seed
+      - prepare_metadata.samples_per_class
+      - prepare_metadata.columns
+    outs: 
+      - data/processed/metadata.csv

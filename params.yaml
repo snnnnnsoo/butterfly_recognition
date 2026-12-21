@@ -1,0 +1,7 @@
+prepare_metadata:
+  seed: 42
+  samples_per_class: 200
+  columns:
+    - "id"
+    - "image_url"
+    - "scientific_name"

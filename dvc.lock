@@ -1,0 +1,27 @@
+schema: '2.0'
+stages:
+  prepare_metadata:
+    cmd: python src/prepare_metadata.py
+    deps:
+    - path: data/metadata
+      hash: md5
+      md5: 9a2c1e0c9b9c8752a3a74f97af2f86c2.dir
+      size: 503628
+      nfiles: 5
+    - path: src/prepare_metadata.py
+      hash: md5
+      md5: 965e1c3ceebae1f26fbb522fa45ccc3b
+      size: 1179
+    params:
+      params.yaml:
+        prepare_metadata.columns:
+        - id
+        - image_url
+        - scientific_name
+        prepare_metadata.samples_per_class: 200
+        prepare_metadata.seed: 42
+    outs:
+    - path: data/processed/metadata.csv
+      hash: md5
+      md5: d0aac8e5a34a74f52e27b4713ab03a45
+      size: 146793
