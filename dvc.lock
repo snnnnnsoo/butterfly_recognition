@@ -79,3 +79,113 @@ stages:
       hash: md5
       md5: 6027e45959a2a2cfa830239ec4c490c3
       size: 57638
+  train_features:
+    cmd: python src/features.py train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6027e45959a2a2cfa830239ec4c490c3
+      size: 57638
+    - path: data/raw/images
+      hash: md5
+      md5: e629395fad1f6a3aca86ca5a47ad942d.dir
+      size: 138715379
+      nfiles: 1000
+    - path: src/features.py
+      hash: md5
+      md5: d93c17e56cf1a9b6ef8284487e999320
+      size: 1618
+    - path: src/images.py
+      hash: md5
+      md5: 2ed0b6216d976b8a2c638207a042e6ac
+      size: 812
+    outs:
+    - path: data/processed/train.npz
+      hash: md5
+      md5: 77a98c39f661c5c51637b11ff52d9ddb
+      size: 1135406
+  test_features:
+    cmd: python src/features.py test
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 96bfcc2a174072911d43ec3544a2f9f8
+      size: 28838
+    - path: data/raw/images
+      hash: md5
+      md5: e629395fad1f6a3aca86ca5a47ad942d.dir
+      size: 138715379
+      nfiles: 1000
+    - path: src/features.py
+      hash: md5
+      md5: d93c17e56cf1a9b6ef8284487e999320
+      size: 1618
+    - path: src/images.py
+      hash: md5
+      md5: 2ed0b6216d976b8a2c638207a042e6ac
+      size: 812
+    params:
+      params.yaml:
+        test_images.resolution: 224
+        test_images.saturation: 1.0
+    outs:
+    - path: data/processed/test.npz
+      hash: md5
+      md5: 0e3eeed2705be21603aca6a090d53005
+      size: 567950
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6027e45959a2a2cfa830239ec4c490c3
+      size: 57638
+    - path: data/processed/train.npz
+      hash: md5
+      md5: 77a98c39f661c5c51637b11ff52d9ddb
+      size: 1135406
+    - path: src/train.py
+      hash: md5
+      md5: 4790c76e498963e15acc2f3a673f07a0
+      size: 1002
+    params:
+      params.yaml:
+        train.C: 1.0
+        train.fraction: 1.0
+    outs:
+    - path: models/classifier.joblib
+      hash: md5
+      md5: 0bd691031e73dc9b4b74d02a878bc4be
+      size: 14127
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 96bfcc2a174072911d43ec3544a2f9f8
+      size: 28838
+    - path: data/processed/test.npz
+      hash: md5
+      md5: 0e3eeed2705be21603aca6a090d53005
+      size: 567950
+    - path: models/classifier.joblib
+      hash: md5
+      md5: 0bd691031e73dc9b4b74d02a878bc4be
+      size: 14127
+    - path: src/evaluate.py
+      hash: md5
+      md5: ac78aa31cb8d11e344b11371a7ed4035
+      size: 1127
+    outs:
+    - path: reports/current/confusion.csv
+      hash: md5
+      md5: 6201625f0807d5d5412ae3390c80977d
+      size: 202
+    - path: reports/current/metrics.json
+      hash: md5
+      md5: 10caa10a11160c4e9dc2be4e8d393dd2
+      size: 71
+    - path: reports/current/predictions.csv
+      hash: md5
+      md5: d38a8e554c98fba3c4f751332d1fcbca
+      size: 35690

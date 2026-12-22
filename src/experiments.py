@@ -9,7 +9,9 @@ import yaml
 
 prefix = sys.argv[1] if len(sys.argv) > 1 else "butterfly"
 folder = Path("reports") / prefix
-folder.mkdir(parents=True, exist_ok=True)
+if folder.exists():
+    raise ValueError("Эта папка результатов уже есть. Укажи новый префикс, например repeat2.")
+folder.mkdir(parents=True)
 runs = [
     # Имя, насыщенность, сторона, доля train
     ("base", 1.0, 224, 1.0),
@@ -34,6 +36,12 @@ for name, color, size, fraction in runs:
     print(" ".join(command), flush=True)
     subprocess.run(command, check=True)  # При ошибке останавливаем серию.
 
+    if name == "base":
+        # Если база уже совпадала с Git, DVC может не создать отдельный эксперимент.
+        # Запомним файлы базы, чтобы восстановить их и в таком случае.
+        base_params = Path("params.yaml").read_bytes()
+        base_lock = Path("dvc.lock").read_bytes()
+
     out = folder / name
     out.mkdir(exist_ok=True)
     for filename in ["metrics.json", "predictions.csv", "confusion.csv"]:
@@ -51,5 +59,9 @@ for name, color, size, fraction in runs:
     table.to_csv(folder / "results.csv", index=False)
 
 # Возвращаем базовую модель и исходные настройки. Эксперименты сохраняются.
-subprocess.run(["dvc", "exp", "apply", f"{prefix}-base"], check=True)
+Path("params.yaml").write_bytes(base_params)
+Path("dvc.lock").write_bytes(base_lock)
+subprocess.run(["dvc", "checkout", "models/classifier.joblib", "data/processed/test.npz",
+                "reports/current/metrics.json", "reports/current/predictions.csv",
+                "reports/current/confusion.csv"], check=True)
 print(table[["run", "accuracy", "drop_pp"]])

@@ -2,10 +2,9 @@ prepare_metadata:
   seed: 42
   samples_per_class: 200
   columns:
-    - "id"
-    - "image_url"
-    - "scientific_name"
-
+  - id
+  - image_url
+  - scientific_name
 download_images:
   timeout: 15
   delay: 0.25
