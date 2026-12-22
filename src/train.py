@@ -14,11 +14,10 @@ assert np.array_equal(df.id, features["ids"])
 
 parts = []
 for name, group in df.groupby("scientific_name"):
-    # Порядок уже случайный. Меньшая выборка целиком входит в большую.
     n = round(len(group) * params["fraction"])
     parts.append(group.head(n))
 selected = pd.concat(parts)
-x = features["x"][selected.index]  # Индексы выбирают строки признаков тех же фото.
+x = features["x"][selected.index]
 y = selected.scientific_name
 
 model = LogisticRegression(C=params["C"], max_iter=2000)

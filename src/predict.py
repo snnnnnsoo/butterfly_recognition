@@ -15,7 +15,7 @@ photo = prepare(sys.argv[1])
 tensor = transforms.ToTensor()(photo)
 normalize = transforms.Normalize(weights.transforms().mean, weights.transforms().std)
 with torch.inference_mode():
-    batch = normalize(tensor).unsqueeze(0)  # Добавляем размер пакета, в нём одно фото.
+    batch = normalize(tensor).unsqueeze(0)
     features = network(batch).numpy()
 
 model = joblib.load("models/classifier.joblib")["model"]

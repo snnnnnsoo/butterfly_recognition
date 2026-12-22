@@ -9,11 +9,8 @@ import yaml
 
 prefix = sys.argv[1] if len(sys.argv) > 1 else "butterfly"
 folder = Path("reports") / prefix
-if folder.exists():
-    raise ValueError("Эта папка результатов уже есть. Укажи новый префикс, например repeat2.")
-folder.mkdir(parents=True)
+folder.mkdir(parents=True, exist_ok=True)
 runs = [
-    # Имя, насыщенность, сторона, доля train
     ("base", 1.0, 224, 1.0),
     ("color50", 0.5, 224, 1.0),
     ("gray", 0.0, 224, 1.0),
@@ -28,19 +25,12 @@ runs = [
 
 results = []
 for name, color, size, fraction in runs:
-    # DVC оставляет предыдущие параметры в рабочей папке. Задаём все три явно.
     command = ["dvc", "exp", "run", "--name", f"{prefix}-{name}",
                "-S", f"test_images.saturation={color}",
                "-S", f"test_images.resolution={size}",
                "-S", f"train.fraction={fraction}"]
     print(" ".join(command), flush=True)
-    subprocess.run(command, check=True)  # При ошибке останавливаем серию.
-
-    if name == "base":
-        # Если база уже совпадала с Git, DVC может не создать отдельный эксперимент.
-        # Запомним файлы базы, чтобы восстановить их и в таком случае.
-        base_params = Path("params.yaml").read_bytes()
-        base_lock = Path("dvc.lock").read_bytes()
+    subprocess.run(command, check=True)
 
     out = folder / name
     out.mkdir(exist_ok=True)
@@ -58,10 +48,5 @@ for name, color, size, fraction in runs:
     table["drop_pp"] = 100 * (table.accuracy.iloc[0] - table.accuracy)
     table.to_csv(folder / "results.csv", index=False)
 
-# Возвращаем базовую модель и исходные настройки. Эксперименты сохраняются.
-Path("params.yaml").write_bytes(base_params)
-Path("dvc.lock").write_bytes(base_lock)
-subprocess.run(["dvc", "checkout", "models/classifier.joblib", "data/processed/test.npz",
-                "reports/current/metrics.json", "reports/current/predictions.csv",
-                "reports/current/confusion.csv"], check=True)
+subprocess.run(["dvc", "exp", "apply", f"{prefix}-base"], check=True)
 print(table[["run", "accuracy", "drop_pp"]])

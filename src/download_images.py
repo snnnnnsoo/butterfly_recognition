@@ -24,18 +24,16 @@ def download(row):
             time.sleep(params["delay"])
             response = requests.get(row.image_url, timeout=params["timeout"])
             response.raise_for_status()
-            # Проверяем, что получили фотографию и что она полностью декодируется.
             with Image.open(BytesIO(response.content)) as image:
                 image.load()
             (output_dir / f"{row.id}.jpg").write_bytes(response.content)
             return "ok"
-        except OSError as error:  # Включает ошибки requests и чтения изображения.
+        except OSError as error:
             reason = str(error)
             time.sleep(2 ** attempt)
     return reason
 
 
-# Пока один запрос ждёт ответа, другие потоки скачивают следующие снимки.
 with ThreadPoolExecutor(max_workers=6) as pool:
     results = pool.map(download, subset.itertuples())
     subset = subset.copy()

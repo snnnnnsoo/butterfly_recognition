@@ -10,7 +10,7 @@ test = np.load("data/processed/test.npz")
 saved = joblib.load("models/classifier.joblib")
 model = saved["model"]
 assert np.array_equal(df.id, test["ids"])
-assert set(df.id).isdisjoint(saved["ids"])  # Ни один тестовый ID не использовался при обучении.
+assert set(df.id).isdisjoint(saved["ids"])
 
 df["prediction"] = model.predict(test["x"])
 df["confidence"] = model.predict_proba(test["x"]).max(axis=1)

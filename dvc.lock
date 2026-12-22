@@ -34,8 +34,8 @@ stages:
       size: 146793
     - path: src/download_images.py
       hash: md5
-      md5: 689baec845130f6efa86aa2ca8fa2175
-      size: 1632
+      md5: 7a5235926dc0c9615292839988dc010a
+      size: 1275
     params:
       params.yaml:
         download_images.delay: 0.25
@@ -64,8 +64,8 @@ stages:
       size: 149800
     - path: src/split.py
       hash: md5
-      md5: b045e5b828ce11a4666e5366c74de3f3
-      size: 1424
+      md5: 962fd672ac4616b43d3dd53bb959ecb0
+      size: 1171
     params:
       params.yaml:
         split.seed: 42
@@ -97,8 +97,8 @@ stages:
       size: 1618
     - path: src/images.py
       hash: md5
-      md5: 2ed0b6216d976b8a2c638207a042e6ac
-      size: 812
+      md5: 2a7bcddae75b7b98093dd08c44356400
+      size: 544
     outs:
     - path: data/processed/train.npz
       hash: md5
@@ -122,8 +122,8 @@ stages:
       size: 1618
     - path: src/images.py
       hash: md5
-      md5: 2ed0b6216d976b8a2c638207a042e6ac
-      size: 812
+      md5: 2a7bcddae75b7b98093dd08c44356400
+      size: 544
     params:
       params.yaml:
         test_images.resolution: 224
@@ -146,8 +146,8 @@ stages:
       size: 1135406
     - path: src/train.py
       hash: md5
-      md5: 4790c76e498963e15acc2f3a673f07a0
-      size: 1002
+      md5: a4d427dffd77bd5df518640aadaeb9e5
+      size: 788
     params:
       params.yaml:
         train.C: 1.0
@@ -174,8 +174,8 @@ stages:
       size: 14127
     - path: src/evaluate.py
       hash: md5
-      md5: ac78aa31cb8d11e344b11371a7ed4035
-      size: 1127
+      md5: 00245cd278026d7f4ae7e6a16ff68c8e
+      size: 1033
     outs:
     - path: reports/current/confusion.csv
       hash: md5
