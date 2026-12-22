@@ -8,5 +8,78 @@ stages:
       - prepare_metadata.seed
       - prepare_metadata.samples_per_class
       - prepare_metadata.columns
-    outs: 
+    outs:
       - data/processed/metadata.csv
+  download_images:
+    cmd: python src/download_images.py
+    deps:
+      - src/download_images.py
+      - data/processed/metadata.csv
+    params:
+      - download_images.timeout
+      - download_images.delay
+      - download_images.limit
+    outs:
+      - data/raw/images
+      - data/raw/downloads.csv
+
+  split:
+    cmd: python src/split.py
+    deps:
+      - src/split.py
+      - data/raw/downloads.csv
+      - data/annotations/quality.csv
+    params:
+      - split.seed
+      - split.test_fraction
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+
+  train_features:
+    cmd: python src/features.py train
+    deps:
+      - src/features.py
+      - src/images.py
+      - data/raw/images
+      - data/processed/train.csv
+    outs:
+      - data/processed/train.npz
+
+  test_features:
+    cmd: python src/features.py test
+    deps:
+      - src/features.py
+      - src/images.py
+      - data/raw/images
+      - data/processed/test.csv
+    params:
+      - test_images.saturation
+      - test_images.resolution
+    outs:
+      - data/processed/test.npz
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - src/train.py
+      - data/processed/train.csv
+      - data/processed/train.npz
+    params:
+      - train.fraction
+      - train.C
+    outs:
+      - models/classifier.joblib
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - src/evaluate.py
+      - models/classifier.joblib
+      - data/processed/test.npz
+      - data/processed/test.csv
+    outs:
+      - reports/current/predictions.csv
+      - reports/current/confusion.csv
+    metrics:
+      - reports/current/metrics.json

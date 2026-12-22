@@ -5,3 +5,20 @@ prepare_metadata:
     - "id"
     - "image_url"
     - "scientific_name"
+
+download_images:
+  timeout: 15
+  delay: 0.25
+  limit: 1000
+
+split:
+  seed: 42
+  test_fraction: 0.3333333333333333
+
+test_images:
+  saturation: 1.0
+  resolution: 224
+
+train:
+  fraction: 1.0
+  C: 1.0

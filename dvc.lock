@@ -25,3 +25,57 @@ stages:
       hash: md5
       md5: d0aac8e5a34a74f52e27b4713ab03a45
       size: 146793
+  download_images:
+    cmd: python src/download_images.py
+    deps:
+    - path: data/processed/metadata.csv
+      hash: md5
+      md5: d0aac8e5a34a74f52e27b4713ab03a45
+      size: 146793
+    - path: src/download_images.py
+      hash: md5
+      md5: 689baec845130f6efa86aa2ca8fa2175
+      size: 1632
+    params:
+      params.yaml:
+        download_images.delay: 0.25
+        download_images.limit: 1000
+        download_images.timeout: 15
+    outs:
+    - path: data/raw/downloads.csv
+      hash: md5
+      md5: 115d46100222f3ca1b585a502eb7a463
+      size: 149800
+    - path: data/raw/images
+      hash: md5
+      md5: e629395fad1f6a3aca86ca5a47ad942d.dir
+      size: 138715379
+      nfiles: 1000
+  split:
+    cmd: python src/split.py
+    deps:
+    - path: data/annotations/quality.csv
+      hash: md5
+      md5: 1d941c18cad0e9b3d0733f6f7555f48e
+      size: 13538
+    - path: data/raw/downloads.csv
+      hash: md5
+      md5: 115d46100222f3ca1b585a502eb7a463
+      size: 149800
+    - path: src/split.py
+      hash: md5
+      md5: b045e5b828ce11a4666e5366c74de3f3
+      size: 1424
+    params:
+      params.yaml:
+        split.seed: 42
+        split.test_fraction: 0.3333333333333333
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 96bfcc2a174072911d43ec3544a2f9f8
+      size: 28838
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 6027e45959a2a2cfa830239ec4c490c3
+      size: 57638

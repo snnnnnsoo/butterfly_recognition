@@ -1,0 +1,45 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Отбор фотографий</title>
+<style>
+body{background:#f3f5ef;color:#173b32;font:16px system-ui;margin:0 auto;width:95%}
+header{position:sticky;top:0;background:#f3f5ef;padding:14px 0;border-bottom:1px solid #cad6ce}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin:18px 0}
+article{background:white;border-radius:12px;padding:10px} article.bad{background:#f7d8cb}
+img{width:100%;height:186px;object-fit:contain;background:#142522;border-radius:6px}
+button,select{font:inherit;padding:7px;border-radius:6px;border:1px solid #98ada4}
+button{color:white;background:#165944;cursor:pointer}a{color:inherit}article select{width:100%;margin-top:8px}
+</style>
+<h1>Отбор фотографий бабочек</h1>
+Открой снимок в полном размере нажатием на него. Выбери причину исключения или оставь кадр.
+Скачай решения и замени файл <code>data/annotations/quality.csv</code> перед повторным запуском.
+<header><select id="species"><option value="">Все виды</option></select>
+<label><input type="checkbox" id="rejected"> Только исключённые</label>
+<button id="save">Скачать quality.csv</button> <strong id="summary"></strong></header>
+<main id="cards"></main>
+<script>
+const data=/*DATA*/;
+const options={"":"Оставить",small:"Слишком мелко или не видно",stage:"Другая стадия",duplicate:"Дубликат",blur:"Размыто",other:"Иное / сомнительный кадр"};
+for(const name of new Set(data.map(r=>r.scientific_name))) species.add(new Option(name,name));
+function count(){summary.textContent="Оставлено "+data.filter(r=>r.keep).length+" из "+data.length}
+function draw(){
+ cards.replaceChildren();
+ for(const row of data){
+  if((species.value && species.value!==row.scientific_name)||(rejected.checked && row.keep))continue;
+  const item=document.createElement("article");
+  const path="data/raw/images/"+row.id+".jpg";
+  item.innerHTML='<a target="_blank" href="'+path+'"><img loading="lazy" src="'+path+'"></a><br>'+row.scientific_name+' · <a target="_blank" href="https://www.inaturalist.org/observations/'+row.id+'">'+row.id+'</a><br>';
+  const list=document.createElement("select");
+  for(const [key,text] of Object.entries(options)) list.add(new Option(text,key));
+  list.value=row.reason;
+  item.classList.toggle("bad",!row.keep);
+  list.onchange=()=>{row.reason=list.value;row.keep=Number(!list.value);item.classList.toggle("bad",!row.keep);count()};
+  item.append(list);cards.append(item)
+ }
+ count()
+}
+species.onchange=rejected.onchange=draw;
+save.onclick=()=>{
+ const lines=["id,keep,reason",...data.map(r=>[r.id,r.keep,r.reason].join(","))];
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/csv"}));a.download="quality.csv";a.click()
+};
+draw()
+</script></html>
